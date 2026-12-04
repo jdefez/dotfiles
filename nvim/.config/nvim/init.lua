@@ -3,6 +3,9 @@
 --------------------------------------------------------------------------------
 -- Install and try:
 --  - Treesitter text objects (branch: main)
+--  - https://github.com/dlyongemallo/diffview-plus.nvim
+--  - https://github.com/AndresDuque/confly
+--  - https://github.com/987poiuytrewq/direct.nvim
 
 -- NOTE: neovim 0.12 path = /usr/local/bin/nvim-macos-arm64/bin/nvim
 
