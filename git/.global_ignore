@@ -4,3 +4,7 @@
 .phpactor.json
 .phpunit.cache/
 .phpunit.result.cache
+.ddless
+.local/*
+
+**/.claude/settings.local.json

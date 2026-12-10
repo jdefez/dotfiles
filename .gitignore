@@ -1,2 +1,3 @@
 # Fish shell universal variables (user/machine-specific)
 fish/.config/fish/fish_variables
+.local

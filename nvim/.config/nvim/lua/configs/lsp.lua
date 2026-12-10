@@ -57,7 +57,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 vim.diagnostic.config({
     underline = true,
     virtual_text = false,
-    virtual_line = false,
+    virtual_lines = false,
     float = {
         source = true,
         show_header = true,

@@ -6,20 +6,28 @@ code in this repository.
 ## Overview
 
 This is a personal Neovim configuration using Lua and the built-in `vim.pack`
-package manager (Nvim 0.12). The configuration is designed for PHP development
-with a focus on minimal dependencies and native Neovim features.
+package manager. It targets **Neovim 0.13** and is designed for PHP
+development with a focus on minimal dependencies and native Neovim features.
+
+A migration plan to adopt 0.13 features is tracked in
+`.local/plans/neovim-0.13-migration.md`.
 
 ## Package Management
 
 This configuration uses Neovim's native package manager (`vim.pack`) instead of
-external plugin managers like Lazy or Packer. This requires Neovim 0.12.
+external plugin managers like Lazy or Packer.
 
-### Commands
+### Commands (built into Neovim 0.13)
 
-Defined in `lua/commands/pack.lua`:
-- **Update packages**: `:PackUpdate` - Updates all packages (add `!` to force)
-- **Update specific package**: `:PackUpdate <package-name>`
-- **Delete package**: `:PackDelete <package-name>`
+- **Update all packages**: `:packupdate` (add `!` to skip confirmation)
+- **Update specific package**: `:packupdate <package-name>`
+- **Review updates without fetching**: `:packupdate ++offline`
+- **Sync to lockfile revisions**: `:packupdate ++lockfile`
+- **Delete package**: `:packdel <package-name>` (add `!` for active plugins)
+- **Health check**: `:checkhealth vim.pack`
+
+The former custom `:PackUpdate` / `:PackDelete` commands
+(`lua/commands/pack.lua`) are disabled and scheduled for removal.
 
 ### Adding New Plugins
 
@@ -31,8 +39,9 @@ vim.pack.add({
 })
 ```
 
-After declaring plugins, immediately run `:PackUpdate` to install them. The
-package lock file `nvim-pack-lock.json` tracks installed plugin versions.
+`vim.pack.add()` installs missing plugins on startup. The lock file
+`nvim-pack-lock.json` (path set by `'packlockfile'`, default location) tracks
+installed plugin revisions.
 
 **IMPORTANT**: Plugin setup code (e.g., `require('plugin').setup({})`) must be
 placed in the same file where `vim.pack.add()` declares the plugin. Each plugin
@@ -45,264 +54,198 @@ file is responsible for both declaration and configuration.
 ```
 init.lua                   -- Entry point, loads all modules
 nvim-pack-lock.json        -- Package version lock file
+after/ftplugin/php.lua     -- PHP filetype settings (commentstring)
 lua/
 ├── modules/               -- Custom modules
-│   └── session_helper.lua -- Session and directory management
-├── configs/               -- Configuration files
+│   ├── session_helper.lua -- Session and directory management
+│   ├── pint.lua           -- Laravel Pint formatter for PHP
+│   └── collection.lua     -- Table/collection helper
+├── configs/
 │   ├── options.lua        -- Neovim options
-│   └── lsp.lua            -- LSP server configuration
+│   └── lsp.lua            -- LSP server config, attach logic, diagnostics
 ├── plugins/               -- Plugin declarations AND setup
+│   ├── init.lua           -- Plugin loader (order matters)
 │   ├── plenary.lua        -- Dependency loaded first
-│   ├── icons.lua          -- Icon sets
-│   ├── ui.lua             -- UI plugins (mini.*, barbecue, auto-save)
-│   ├── lsp.lua            -- LSP and completion
-│   ├── git.lua            -- Git plugins
-│   ├── edit.lua           -- Editing enhancements
-│   ├── move.lua           -- Navigation and movement
-│   ├── treesitter.lua     -- Treesitter config
-│   └── colorscheme.lua    -- Color scheme
-├── commands/              -- Custom commands
-│   ├── pack.lua           -- Package management commands
-│   ├── copy-path.lua      -- Copy file path command
-│   └── playground.lua     -- Command testing playground
-└── keymaps.lua            -- All keybindings (loaded last)
+│   ├── icons.lua          -- mini.icons, nvim-web-devicons
+│   ├── treesitter.lua     -- nvim-treesitter (main branch) parsers
+│   ├── lsp.lua            -- Mason, lspconfig, phpactor, sonarqube, ...
+│   ├── ui.lua             -- ui2, mini.*, barbecue, auto-save, ...
+│   ├── git.lua            -- gitsigns, diffview, neogit
+│   ├── edit.lua           -- surround, pairs, multicursor, supermaven, ...
+│   └── move.lua           -- fyler, mini.pick, flash, quicker, outline
+├── commands/
+│   ├── init.lua           -- Commands loader
+│   ├── pack.lua           -- (disabled) legacy pack commands
+│   ├── copy-path.lua      -- :Copypath
+│   └── term.lua           -- :Term
+├── colorschemes/          -- One file per colorscheme (declares + sets up)
+│   └── init.lua           -- Picks the active colorscheme
+└── keymaps.lua            -- All keybindings (loaded after plugins)
 ```
 
 ### Initialization Flow
 
 Loading order in `init.lua` (order matters):
-1. Configure the `session_helper` module with dotfiles-specific project directories
-2. Load configs: `configs/options` and `configs/lsp`
-3. Load all plugins in order (plenary first as it's a dependency for other plugins)
-4. Load custom commands: `commands/pack`, `commands/copy-path`, `commands/playground`
-5. Load keymaps last: `keymaps.lua`
+1. Configure `session_helper` with dotfiles-specific project directories
+2. Load configs: `configs.options` and `configs.lsp`
+3. Load plugins via `plugins/init.lua` (plenary first, it is a dependency)
+4. Load custom commands via `commands/init.lua`
+5. Load keymaps: `keymaps.lua`
+6. Load colorscheme: `colorschemes/init.lua`
 
 ### Session Management
 
-The custom `session_helper` module (`lua/modules/session_helper.lua`) provides
-intelligent directory switching:
+The custom `session_helper` module (`lua/modules/session_helper.lua`) changes
+directory after a session is read (hooked into `mini.sessions` via
+`hooks.post.read` in `lua/plugins/ui.lua`).
 
-**For dotfiles repository**: When loading a session, it automatically changes
-to the correct subdirectory based on session name:
-- Session "neovim" → `~/dotfiles/nvim/.config/nvim`
-- Session "ghostty" → `~/dotfiles/ghostty/.config/ghostty`
-- Session "git" → `~/dotfiles/git/`
-- Session "phpactor" → `~/dotfiles/phpactor/.config/phpactor`
+**For the dotfiles repository**: changes to the subdirectory matching the
+session name (configured in `init.lua`):
+- "neovim" → `~/dotfiles/nvim/.config/nvim`
+- "ghostty" → `~/dotfiles/ghostty/.config/ghostty`
+- "git" → `~/dotfiles/git/`
+- "phpactor" → `~/dotfiles/phpactor/.config/phpactor`
+- "fish" → `~/dotfiles/fish/.config/fish`
 
-**For other projects**: Automatically finds and changes to the git root directory.
-
-This is hooked into `mini.sessions` via the `hooks.post.read` callback in `lua/plugins/ui.lua:43`.
+**For other projects**: changes to the git root directory.
 
 ## LSP Configuration
 
 ### Enabled LSP Servers
 
-Servers are enabled using `vim.lsp.enable()` in `lua/configs/lsp.lua`:
+Enabled with `vim.lsp.enable()` in `lua/configs/lsp.lua`:
 - `jsonls` (JSON)
 - `lemminx` (XML)
-- `lua_ls` (Lua - with special Neovim development configuration)
-- `pest_ls` (PHP Pest testing)
-- `phpactor` (PHP - special configuration)
+- `lua_ls` (Lua, with Neovim runtime library settings)
+- `phpactor` (PHP)
 - `yamlls` (YAML)
+
+SonarLint is also started through `sonarqube.nvim` (`lua/plugins/lsp.lua`).
 
 ### Installing LSP Servers
 
-Use Mason to install language servers:
-```vim
-:Mason
-```
+Use Mason: `:Mason`
 
-**Phpactor special case**: Configured in `lua/plugins/lsp.lua` with custom
-installation settings. The plugin is installed to
-`stdpath("data")/mason/packages/phpactor/` and uses `phpactor.phar`. LSPConfig
-integration is disabled (`lspconfig.enabled = false`) in favor of direct
-configuration.
+**Phpactor**: configured in `lua/plugins/lsp.lua`, installed to
+`stdpath("data")/mason/packages/phpactor/phpactor.phar`. The plugin's
+lspconfig integration is disabled (`lspconfig.enabled = false`).
 
-**Lua_ls special case**: Configured in `lua/configs/lsp.lua` using `vim.lsp.config()` with Neovim development settings including workspace library paths and LuaJIT runtime configuration. The configuration is set BEFORE `vim.lsp.enable()` to ensure proper initialization order.
+**lua_ls**: configured with `vim.lsp.config()` BEFORE `vim.lsp.enable()`.
 
 ### LSP Features
 
-- Native LSP completion enabled on attach with autotrigger (configured in `lua/configs/lsp.lua:14-24`)
-- Inlay hints automatically enabled on LSP attach if server supports them (configured in `lua/configs/lsp.lua:26-28`)
+- Native LSP completion with autotrigger, enabled on `LspAttach`
+- Inlay hints enabled on attach when supported (toggle: `<leader>lh`)
 - Diagnostics use emoji signs: 💥 (error), ⚠️ (warn), 💡 (info), 🤘 (hint)
-- Virtual text disabled - use `<leader>lw` to show diagnostics in float
-- Floating windows use rounded borders
+- Virtual text and virtual lines disabled — use `<leader>lw` for a float
+- Rounded borders everywhere via `winborder = "rounded"`
+- PHP formatting uses Laravel Pint (`lua/modules/pint.lua`), other
+  filetypes use `vim.lsp.buf.format()`
 
 ## Custom Commands
 
-### `:Copypath` Command
+- `:Copypath [filename|relative|absolute]` — copy buffer path to clipboard
+  (`lua/commands/copy-path.lua`)
+- `:Term [vertical|horizontal]` — open/reuse a terminal split
+  (`lua/commands/term.lua`). In the terminal: `t`/`<C-t>` hide,
+  `x`/`<C-x>` close.
 
-Defined in `lua/commands/copy-path.lua`:
-- `:Copypath` or `:Copypath filename` - Copy filename to clipboard
-- `:Copypath relative` - Copy relative path to clipboard
-- `:Copypath absolute` - Copy absolute path to clipboard
+## Keymaps
 
-## Keymap Groups
+Leader key is `<space>`. All keymaps live in `lua/keymaps.lua`.
+`mini.clue` (configured at the top of `keymaps.lua`) shows available keymaps
+after `<leader>`.
 
-Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
+### Leader Groups
 
-**Keymap discovery**: Uses `mini.clue` configured at the top of `keymaps.lua` to show available keymaps when you press `<leader>`.
+- `<leader>b` - Buffers
+  - `bd`/`bD` delete / force delete, `bf` find, `bn` new,
+    `br` update & source, `bp`/`bP` copy filename / relative path
+- `<leader>c` - Multicursor (multicursor.nvim)
+  - `cj`/`ck` add & match next/prev, `cJ`/`cK` skip & match,
+    `c/`/`c#` add & search, `cs/`/`cs#` skip & search,
+    `cI`/`cA` insert/append on visual selection, `cx` delete cursor
+- `<leader>f` - Files
+  - `ff` find files, `fe` file explorer (fyler), `fo` focus current file
+    in fyler, `fh` help, `fl` grep current file lines, `fn` global note,
+    `fr` resume picker, `fW` live grep, `fw` grep word under cursor
+- `<leader>g` - Git
+  - `go` Neogit, `gh`/`gH` pick hunks (buffer/all), gitsigns (buffer-local):
+    `gs` stage, `gu` reset, `gp` preview, `gi` preview inline,
+    `gQ` quickfix, `gb` toggle blame
+- `<leader>l` - LSP
+  - `la` code actions (fastaction), `ld` definition, `lf` format,
+    `lh` toggle inlay hints, `li` implementation, `lk` hover,
+    `lo` outline, `lr` references, `ls`/`lS` workspace/document symbols,
+    `lw` diagnostic float, `lW` diagnostics loclist
+- `<leader>p` - PHP: `pm` Phpactor context menu
+- `<leader>q` - Quickfix: `qt` toggle (quicker.nvim)
+- `<leader>s` - Sessions (mini.sessions): `sd` delete, `sn` new, `sr` read,
+  `sw` write
+- `<leader>t` - Terminal: `tl` vertical, `tj` horizontal
 
-### Leader Key Groups
+### Other Keymaps
 
-- `<leader>b` - Buffer operations (delete, find, new, update & source, outline, buffer sticks)
-- `<leader>c` - Multicursor operations (add, skip, match, search cursors)
-- `<leader>f` - File/Find operations (uses mini.pick for files, grep, help, global notes)
-- `<leader>g` - Git operations (Neogit, Diffview, hunks)
-- `<leader>l` - LSP operations (actions, definition, format, implementation, diagnostics, hover, references, symbols)
-- `<leader>p` - PHP/Phpactor operations (context menu)
-- `<leader>q` - Quickfix operations (toggle with quicker.nvim)
-- `<leader>s` - Session operations (mini.sessions: delete, new, read, write)
-- `<leader>t` - Todo comments (`:TodoLocList`)
+- `jk` (insert) → Escape; `<esc>` → clear search highlight
+- `Y` → yank to end of line
+- `<C-h/j/k/l>` → move between splits
+- `s` → Flash jump; `r` (operator-pending) → remote Flash
+- `[[` / `]]` → previous/next LSP document highlight
+- Multicursor: `<up>`/`<down>` add cursor, `<S-up>`/`<S-down>` skip,
+  `ga{motion}` add cursors over motion, `M` (visual) match by regex,
+  `<C-q>` toggle cursor; with multiple cursors: `<left>`/`<right>` rotate,
+  `<esc>` enable/clear
+- `<esc>` (terminal) → normal mode
 
-### Special Keymaps
-
-- `jk` in insert mode → ESC
-- `<esc>` → Clear search highlights
-- `s` / `S` → Flash jump / Flash treesitter (fast motion)
-- `r` (operator mode) → Remote flash
-- `R` (operator/visual mode) → Flash treesitter search
-- Arrow keys (up/down) → Add multicursor above/below
-- Shift+Arrow keys → Skip multicursor
-- Left/Right arrows (when multiple cursors active) → Rotate cursor selection
-- `<C-q>` → Toggle cursors
-- `<C-h/j/k/l>` → Navigate between splits
-- `ga` → Add cursor operator (e.g., `gaip` adds cursor to each paragraph line)
-- `M` (visual mode) → Match cursors by regex
-- `Y` → Yank to end of line
-
-### Buffer Operations (`<leader>b`)
-
-- `<leader>bd` - Delete buffer
-- `<leader>bD` - Force delete buffer
-- `<leader>bf` - Find buffers (mini.pick)
-- `<leader>bh` - Buffer sticks: hide
-- `<leader>bj` - Buffer sticks: jump
-- `<leader>bn` - New buffer
-- `<leader>br` - Update and source current file
-- `<leader>bo` - Toggle outline
-
-### File Operations (`<leader>f`)
-
-- `<leader>ff` - Find files (mini.pick)
-- `<leader>fe` - Oil file explorer
-- `<leader>fh` - Find help
-- `<leader>fl` - Grep current file lines
-- `<leader>fn` - Toggle global note
-- `<leader>fr` - Mini pick resume
-- `<leader>fW` - Grep live
-- `<leader>fw` - Grep word under cursor
-
-### LSP Operations (`<leader>l`)
-
-- `<leader>la` - Display code actions (fastaction)
-- `<leader>ld` - Go to definition
-- `<leader>lf` - Format buffer
-- `<leader>li` - Go to implementation
-- `<leader>lw` - Show diagnostic float
-- `<leader>lk` - Hover documentation
-- `<leader>lr` - Find references (mini.pick)
-- `<leader>ls` - Workspace symbols (mini.pick)
-- `<leader>lS` - Document symbols (mini.pick)
-
-### Multicursor Operations (`<leader>c`)
-
-- `<leader>cj` - Add cursor & match next
-- `<leader>ck` - Add cursor & match previous
-- `<leader>cJ` - Skip cursor & match next
-- `<leader>cK` - Skip cursor & match previous
-- `<leader>c/` - Add cursor & search next
-- `<leader>c#` - Add cursor & search previous
-- `<leader>cs/` - Skip cursor & search next
-- `<leader>cs#` - Skip cursor & search previous
-- `<leader>cI` - Insert visual selection (multi-cursor)
-- `<leader>cA` - Append visual selection (multi-cursor)
-- `<leader>cx` - Delete cursor (when multiple cursors active)
+Note: since Neovim 0.13, `Q` is the built-in multicursor toggle (it no longer
+replays the last macro).
 
 ## Key Plugins
 
-### Navigation & Editing
-
-- **flash.nvim** - Fast motion with `s` and `S`
-- **multicursor.nvim** - Multiple cursors with arrow keys and leader mappings
-- **oil.nvim** - File explorer (`<leader>fe`)
-- **oil-git.nvim** - Git integration for oil.nvim
-- **nvim-surround** - Surround text objects
-- **mini.pairs** - Auto-pair brackets and quotes
-- **buffer-sticks.nvim** - Buffer management and navigation
-- **outline.nvim** - Code outline viewer (`<leader>bo`)
-
-### UI
-
-- **mini.statusline** - Minimalist statusline
-- **mini.starter** - Start screen
-- **mini.cmdline** - Command line UI
-- **mini.animate** - Smooth animations (cursor animation disabled)
-- **barbecue.nvim** - LSP breadcrumbs
-- **mini.indentscope** - Indent scope visualization
-- **virtcolumn.nvim** - Virtual column indicator
-- **auto-save.nvim** - Automatic file saving
-- **render-markdown.nvim** - Markdown rendering with LSP completion support
-- **global-note.nvim** - Global note taking (`<leader>fn`)
-
-### Git
-
-- **neogit** - Git interface (`<leader>go`)
-- **diffview.nvim** - Git diff viewer (`<leader>gO`)
-- **gitsigns.nvim** - Git signs in gutter
-
-### LSP & Completion
-
-- **nvim-lspconfig** - LSP configuration
-- **phpactor.nvim** - PHP language server with custom installation
-- **mason.nvim** - LSP server installer
-- **fastaction.nvim** - Quick code actions (`<leader>la`)
-- **supermaven-nvim** - AI completion (Tab to accept, Ctrl+] to clear, Ctrl+w to accept word)
-
-### Utility
-
-- **mini.pick** - Fuzzy finder
-- **mini.extra** - Extra mini.nvim modules
-- **mini.sessions** - Session management
-- **mini.bufremove** - Safe buffer deletion
-- **quicker.nvim** - Enhanced quickfix (`<leader>qt`)
-- **todo-comments.nvim** - Highlight and search TODO comments
+- **Navigation**: fyler.nvim, mini.pick, flash.nvim, quicker.nvim,
+  outline.nvim
+- **Editing**: nvim-surround, mini.pairs, mini.indentscope,
+  multicursor.nvim, todo-comments.nvim, supermaven-nvim (`<Tab>` accept,
+  `<C-]>` clear, `<C-w>` accept word)
+- **UI**: built-in ui2 (`vim._core.ui2`), mini.statusline, mini.cmdline,
+  mini.clue, mini.animate (cursor animation off), mini.extra,
+  mini.bufremove, barbecue.nvim + nvim-navic, virtcolumn.nvim,
+  auto-save.nvim, render-markdown.nvim, global-note.nvim
+- **Git**: gitsigns.nvim, diffview.nvim, neogit
+- **LSP**: nvim-lspconfig, mason.nvim, phpactor.nvim, sonarqube.nvim,
+  fastaction.nvim, lsp_signature.nvim, lsp-document-highlight.nvim
+- **Sessions**: mini.sessions (autowrite on, autoread off)
+- **Treesitter**: nvim-treesitter (`main` branch)
 
 ## Development Workflow
 
 ### Editing Configuration Files
 
 1. Make changes to Lua files
-2. Use `<leader>br` to update (save) and source the current buffer
-3. For full reload, restart Neovim or `:source init.lua`
+2. `<leader>br` updates (saves) and sources the current buffer
+3. For a full reload use `:restart` (or `ZR`), which restores the session
 
 ### Adding a New Plugin
 
-1. Identify the appropriate plugin file in `lua/plugins/` (ui, lsp, git, edit, move, etc.)
-2. Add the plugin declaration with `vim.pack.add({ { src = "https://github.com/..." } })`
-3. Add the plugin's setup code (e.g., `require('plugin').setup({})`) in the same file
-4. Run `:PackUpdate` to install the plugin
-5. Restart Neovim to fully load the plugin
-6. Add keymaps in `lua/keymaps.lua` if needed
-
-### Modifying Keymaps
-
-All keymaps are centralized in `lua/keymaps.lua`. After editing, use `<leader>br` to reload, or restart Neovim.
+1. Pick the matching file in `lua/plugins/` (or `lua/colorschemes/`)
+2. Declare it with `vim.pack.add({ { src = "https://github.com/..." } })`
+3. Add its setup code in the same file
+4. Restart Neovim (`:restart`) — `vim.pack.add()` installs it
+5. Add keymaps in `lua/keymaps.lua` and a `mini.clue` group if needed
 
 ### Common File Locations
 
-- **All keybindings**: `lua/keymaps.lua`
-- **Neovim options**: `lua/configs/options.lua`
-- **LSP server list and configs**: `lua/configs/lsp.lua` (uses `vim.lsp.config()` for server-specific settings, then `vim.lsp.enable()`)
-- **LSP plugins**: `lua/plugins/lsp.lua` (Mason, lspconfig, phpactor, fastaction)
-- **Plugin declarations**: `lua/plugins/*.lua` (choose appropriate category file)
+- **Keybindings**: `lua/keymaps.lua`
+- **Options**: `lua/configs/options.lua`
+- **LSP servers & diagnostics**: `lua/configs/lsp.lua`
+- **LSP plugins**: `lua/plugins/lsp.lua`
+- **Colorscheme selection**: `lua/colorschemes/init.lua`
 - **Custom commands**: `lua/commands/*.lua`
 
 ## Notes
 
-- This configuration is part of a larger dotfiles repository managed with GNU Stow
-- The configuration targets Linux (specifically tested on Linux 6.17.0-8-generic)
-- Uses system clipboard by default (`clipboard=unnamedplus`)
-- Treesitter folding enabled with `foldlevel=10`
-- Color column set at 80 characters
-- Inlay hints enabled automatically when LSP server supports them
+- Part of a larger dotfiles repository managed with GNU Stow
+- Runs on macOS (Neovim installed with Homebrew)
+- Uses the system clipboard (`clipboard=unnamedplus`)
+- Treesitter folding (`foldexpr`), all folds open by default (`foldlevel=99`)
+- Color column at 80 characters
