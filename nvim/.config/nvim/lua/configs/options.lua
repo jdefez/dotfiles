@@ -28,6 +28,11 @@ option.splitbelow = true
 option.splitright = true
 option.completeopt = { "menu", "menuone", "noselect" }
 option.complete = { ".", "w", "b", "u" }
+-- ui2 (enabled in plugins/ui.lua): hidden cmdline, it overlays windows when
+-- used; <CR> after a ':' command opens the pager for collapsed messages
+option.cmdheight = 0
+option.messagesopt:append({ "pager:<CR>", "timeout:4000" })
+option.shortmess:append("u") -- no undo/redo messages
 -- option.autoread = true -- default (0.13: uses file-system watchers)
 
 window.foldmethod = 'expr'

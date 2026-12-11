@@ -20,7 +20,11 @@ vim.pack.add({
 
 -- Activates _ui2 module
 -- @see https://www.reddit.com/r/neovim/comments/1sfmgkb/how_does_the_new_ui2_message_cmdline_replacement/
-require('vim._core.ui2').enable()
+-- With cmdheight=0, messages go to the ephemeral "msg" window
+-- ('messagesopt' timeout, see configs/options.lua).
+require('vim._core.ui2').enable({
+    msg = { targets = "msg" },
+})
 
 -- Activates undotree module
 -- vim.cmd("packadd nvim.undotree")
