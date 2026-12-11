@@ -6,6 +6,7 @@
 -- - https://github.com/WTFox/luna.nvim
 -- - https://github.com/bytebeast/winteriscoming.nvim
 -- - https://github.com/bytebeast/kissaten.nvim
+-- - https://github.com/alibi85/blade-runner.nvim
 
 -- local option = vim.opt
 local cmd = vim.cmd

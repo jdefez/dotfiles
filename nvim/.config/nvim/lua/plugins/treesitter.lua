@@ -10,7 +10,6 @@ require('nvim-treesitter').install({
     "bash",
     "blade",
     "css",
-    "diff",
     "gitcommit",
     "gitignore",
     "graphql",

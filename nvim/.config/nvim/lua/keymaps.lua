@@ -53,12 +53,6 @@ keymap.set("n", "<leader>bP", '<cmd>Copypath relative<CR>', { desc = "Copy relat
 
 local mc = require("multicursor-nvim")
 
--- TODO: add multicursor-operator
--- Pressing `<leader>miwap` will create a cursor in every match of the
--- string captured by `iw` inside range `ap`.
--- This action is highly customizable, see `:h multicursor-operator`.
--- set({"n", "x"}, "<leader>m", mc.operator)
-
 -- Add or skip cursor above/below the main cursor.
 
 keymap.set({ "n", "x" }, "<up>", function() mc.lineAddCursor(-1) end, { desc = "Add up" })
@@ -162,7 +156,7 @@ keymap.set("n", "<leader>go", "<cmd>Neogit kind=vsplit<CR>", { desc = "Neogit op
 
 keymap.set({ 'n', 'x' }, '<leader>la', function()
     require("fastaction").code_action()
-end, { desc = "Display code actions", buffer = bufnr })
+end, { desc = "Display code actions" })
 keymap.set("n", "<Leader>ld", '<Cmd>lua vim.lsp.buf.definition()<CR>', { desc = "Source definition" })
 keymap.set("n", "<leader>lf", function()
     if vim.bo.filetype == 'php' then
