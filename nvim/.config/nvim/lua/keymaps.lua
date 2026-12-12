@@ -1,21 +1,22 @@
 local keymap = vim.keymap
 
-keymap.set('n', 'Y', 'yy$')
 keymap.set("i", "jk", "<ESC>", { desc = "Escape" })
 
-local multicursor = require("modules.multicursor")
+-- Clear native multicursors in the current buffer (documented API: the
+-- "nvim.multicursor" extmark namespace, :h mcursor-api)
+local function clear_cursors()
+    local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+end
 
--- leave current mode, then clear search highlight and multicursors.
-keymap.set({ "n", "i", "v" }, "<esc>", function()
-    -- feed a genuine, unmapped <Esc> first so multicursor's native per-cursor
-    -- exit-insert/visual logic runs (a *mapped* RHS only affects the primary
-    -- cursor, see neovim/neovim#41864)
-    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
-    vim.schedule(function()
-        vim.cmd("nohlsearch")
-        multicursor.clear()
-    end)
-end, { desc = "Leave mode, clear search highlight and multicursors" })
+-- Two-step <esc> with multicursors: in Insert/Visual it leaves the mode on
+-- every cursor (cursors are kept), in Normal it clears them.
+keymap.set({ "i", "x" }, "<esc>", "<Esc><Cmd>nohlsearch<CR>",
+    { desc = "Leave mode, clear search highlight" })
+keymap.set("n", "<esc>", function()
+    vim.cmd("nohlsearch")
+    clear_cursors()
+end, { desc = "Clear search highlight and multicursors" })
 
 require("mini.clue").setup({
     -- Register `<Leader>` as trigger
@@ -42,6 +43,10 @@ require("mini.clue").setup({
 --- Move
 --------------------------------------------------------------------------------
 
+-- NOTE: <C-l> intentionally overrides the 0.13 default (nohlsearch, diffupdate,
+-- clear multicursors, redraw). Ctrl works the same on macOS and Linux, unlike
+-- Alt/Option. Search highlights and multicursors are cleared by <esc> instead;
+-- use :diffupdate / :redraw if ever needed.
 keymap.set("n", "<C-h>", "<c-w>h", { desc = "To left split" })
 keymap.set("n", "<C-l>", "<c-w>l", { desc = "To right split" })
 keymap.set("n", "<C-k>", "<c-w>k", { desc = "To top split" })
@@ -54,8 +59,6 @@ keymap.set("n", "<C-j>", "<c-w>j", { desc = "To bottom split" })
 keymap.set("n", "<leader>bd", '<cmd>lua MiniBufremove.delete()<CR>', { desc = "Delete buffer" })
 keymap.set("n", "<leader>bD", '<Cmd>lua MiniBufremove.delete(0, true)<CR>', { desc = "Delete! buffer" })
 keymap.set("n", "<leader>bf", "<cmd>Pick buffers<CR>", { desc = "Find buffers" })
-keymap.set("n", "<leader>bh", function() BufferSticks.toggle() end, { desc = "Buffer sticks: hide" })
-keymap.set("n", "<leader>bj", function() BufferSticks.jump() end, { desc = "Buffer sticks: jump" })
 keymap.set("n", "<leader>bn", ":enew<CR>", { desc = "New buffer" })
 keymap.set("n", "<leader>br", ":update<CR> :source<CR>", { desc = "Update and source" })
 keymap.set("n", "<leader>bp", '<cmd>Copypath filename<CR>', { desc = "Copy filename" })
@@ -64,9 +67,25 @@ keymap.set("n", "<leader>bP", '<cmd>Copypath relative<CR>', { desc = "Copy relat
 --------------------------------------------------------------------------------
 -- [c] for multicursor
 --------------------------------------------------------------------------------
+-- Start a session (native 0.13, :h multicursor):
+--   Q            toggle a cursor here
+--   {Visual}Q    a cursor on each selected line
+--   zq{motion}   a cursor at each motion target: zqw (words), zqgn (search matches)
+--   {Visual}zq   same, limited to the selection: vipzq*
+--   gQ           restore the last cursors
+--   <C-LeftMouse> toggle a cursor at the click
 
-keymap.set("n", "<leader>cc", multicursor.clear, { desc = "Clear cursors" })
-keymap.set("x", "M", multicursor.match, { desc = "Match cursors by pattern" })
+keymap.set("n", "<leader>cc", clear_cursors, { desc = "Clear cursors" })
+
+--------------------------------------------------------------------------------
+-- dropbar (winbar breadcrumbs)
+--------------------------------------------------------------------------------
+
+local dropbar_api = require("dropbar.api")
+
+keymap.set("n", "<leader>;", dropbar_api.pick, { desc = "Pick symbols in winbar" })
+keymap.set("n", "[;", dropbar_api.goto_context_start, { desc = "Go to start of current context" })
+keymap.set("n", "];", dropbar_api.select_next_context, { desc = "Select next context" })
 
 --------------------------------------------------------------------------------
 -- [f] for file
@@ -78,14 +97,11 @@ keymap.set("n", "<leader>fe",
     { desc = "File explorer" })
 keymap.set("n", "<leader>fh", "<cmd>Pick help<CR>", { desc = "Find help" })
 keymap.set("n", "<leader>fl", '<cmd>Pick buf_lines scope="current"<CR>', { desc = "Grep file lines" })
-keymap.set("n", "<leader>fn", function() require("global-note").toggle_note() end, { desc = "Toggle global note" })
 
 keymap.set("n", "<leader>fo",
-    function()
-        local fyler = require("fyler")
-        fyler.toggle({ kind = 'split_right_most' })
-        fyler.focus(vim.fn.expand('%:p'))
-    end,
+    -- fyler stable has no focus(); `follow_current_file` (default true)
+    -- already puts the cursor on the current file when opening
+    function() require("fyler").toggle({ kind = 'split_right_most' }) end,
     { desc = "Focus file" }
 )
 
@@ -108,7 +124,7 @@ keymap.set("n", "<leader>go", "<cmd>Neogit kind=vsplit<CR>", { desc = "Neogit op
 
 keymap.set({ 'n', 'x' }, '<leader>la', function()
     require("fastaction").code_action()
-end, { desc = "Display code actions", buffer = bufnr })
+end, { desc = "Display code actions" })
 keymap.set("n", "<Leader>ld", function() vim.lsp.buf.definition() end, { desc = "Source definition" })
 keymap.set("n", "<leader>lf", function()
     if vim.bo.filetype == 'php' then

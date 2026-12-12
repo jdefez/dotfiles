@@ -6,20 +6,32 @@ code in this repository.
 ## Overview
 
 This is a personal Neovim configuration using Lua and the built-in `vim.pack`
-package manager (Nvim 0.12). The configuration is designed for PHP development
+package manager (Nvim 0.13). The configuration is designed for PHP development
 with a focus on minimal dependencies and native Neovim features.
+
+## Neovim Installation
+
+Neovim is installed and updated with [bob](https://github.com/MordechaiHadad/bob)
+(`cargo install bob-nvim`), currently on the **stable** channel: upgrade with
+`bob update stable`, switch with `bob use nightly`. The binary lives in
+`~/.local/share/bob/nvim-bin` (on PATH via `fish_user_paths`). No more AppImage.
 
 ## Package Management
 
 This configuration uses Neovim's native package manager (`vim.pack`) instead of
-external plugin managers like Lazy or Packer. This requires Neovim 0.12.
+external plugin managers like Lazy or Packer. `vim.pack` requires Neovim 0.12+;
+this config targets 0.13.
 
 ### Commands
 
-Defined in `lua/commands/pack.lua`:
-- **Update packages**: `:PackUpdate` - Updates all packages (add `!` to force)
-- **Update specific package**: `:PackUpdate <package-name>`
-- **Delete package**: `:PackDelete <package-name>`
+Built into Nvim 0.13 (`:h vim.pack-commands`), no custom commands:
+- **Update all plugins**: `:packupdate` - downloads updates and opens a review
+  tabpage: `:write` confirms, `:quit` discards (`:packupdate!` skips the review)
+- **Update specific plugins**: `:packupdate <name> ...`
+- **Sync to the lockfile**: `:packupdate ++lockfile` (`++offline` skips downloading)
+- **Delete plugins**: `:packdel <name> ...` (only inactive plugins: remove the
+  `vim.pack.add` spec and restart first, or use `:packdel!`); `:packdel ++all`
+  removes all inactive plugins
 
 ### Adding New Plugins
 
@@ -31,8 +43,11 @@ vim.pack.add({
 })
 ```
 
-After declaring plugins, immediately run `:PackUpdate` to install them. The
-package lock file `nvim-pack-lock.json` tracks installed plugin versions.
+Missing plugins are installed by the `vim.pack.add()` call itself on the next
+start (e.g. `:restart`), after a confirmation prompt (`opts.confirm`, default
+true). The package lock file `nvim-pack-lock.json` tracks installed plugin
+versions; commit it. Spec fields are only `src`, `name`, `version` and `data`:
+other keys (e.g. `branch`, `as`) are silently ignored.
 
 **IMPORTANT**: Plugin setup code (e.g., `require('plugin').setup({})`) must be
 placed in the same file where `vim.pack.add()` declares the plugin. Each plugin
@@ -54,7 +69,7 @@ lua/
 ├── plugins/               -- Plugin declarations AND setup
 │   ├── plenary.lua        -- Dependency loaded first
 │   ├── icons.lua          -- Icon sets
-│   ├── ui.lua             -- UI plugins (mini.*, barbecue, auto-save)
+│   ├── ui.lua             -- UI plugins (mini.*, dropbar, auto-save)
 │   ├── lsp.lua            -- LSP and completion
 │   ├── git.lua            -- Git plugins
 │   ├── edit.lua           -- Editing enhancements
@@ -62,9 +77,9 @@ lua/
 │   ├── treesitter.lua     -- Treesitter config
 │   └── colorscheme.lua    -- Color scheme
 ├── commands/              -- Custom commands
-│   ├── pack.lua           -- Package management commands
+│   ├── init.lua           -- Commands loader
 │   ├── copy-path.lua      -- Copy file path command
-│   └── playground.lua     -- Command testing playground
+│   └── term.lua           -- :Term terminal split command
 └── keymaps.lua            -- All keybindings (loaded last)
 ```
 
@@ -74,7 +89,7 @@ Loading order in `init.lua` (order matters):
 1. Configure the `session_helper` module with dotfiles-specific project directories
 2. Load configs: `configs/options` and `configs/lsp`
 3. Load all plugins in order (plenary first as it's a dependency for other plugins)
-4. Load custom commands: `commands/pack`, `commands/copy-path`, `commands/playground`
+4. Load custom commands (`commands/init.lua`): `copy-path`, `term`
 5. Load keymaps last: `keymaps.lua`
 
 ### Session Management
@@ -101,7 +116,6 @@ Servers are enabled using `vim.lsp.enable()` in both `lua/configs/lsp.lua` and `
 - `jsonls` (JSON)
 - `lemminx` (XML)
 - `lua_ls` (Lua - with special Neovim development configuration)
-- `pest_ls` (PHP Pest testing)
 - `phpactor` (PHP - special configuration)
 - `yamlls` (YAML)
 
@@ -145,9 +159,9 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 
 ### Leader Key Groups
 
-- `<leader>b` - Buffer operations (delete, find, new, update & source, outline, buffer sticks)
-- `<leader>c` - Multicursor operations (add, skip, match, search cursors)
-- `<leader>f` - File/Find operations (uses mini.pick for files, grep, help, global notes)
+- `<leader>b` - Buffer operations (delete, find, new, update & source, outline)
+- `<leader>c` - Multicursor (clear cursors)
+- `<leader>f` - File/Find operations (uses mini.pick for files, grep, help)
 - `<leader>g` - Git operations (Neogit, Diffview, hunks)
 - `<leader>l` - LSP operations (actions, definition, format, implementation, diagnostics, hover, references, symbols)
 - `<leader>p` - PHP/Phpactor operations (context menu)
@@ -158,26 +172,17 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 ### Special Keymaps
 
 - `jk` in insert mode → ESC
-- `<esc>` → Clear search highlights
+- `<esc>` → Insert/Visual: leave mode (multicursors kept) + clear search highlights; Normal: clear search highlights + multicursors
 - `s` / `S` → Flash jump / Flash treesitter (fast motion)
 - `r` (operator mode) → Remote flash
 - `R` (operator/visual mode) → Flash treesitter search
-- Arrow keys (up/down) → Add multicursor above/below
-- Shift+Arrow keys → Skip multicursor
-- Left/Right arrows (when multiple cursors active) → Rotate cursor selection
-- `<C-q>` → Toggle cursors
-- `<C-h/j/k/l>` → Navigate between splits
-- `ga` → Add cursor operator (e.g., `gaip` adds cursor to each paragraph line)
-- `M` (visual mode) → Match cursors by regex
-- `Y` → Yank to end of line
+- `<C-h/j/k/l>` → Navigate between splits (`<C-l>` intentionally overrides the 0.13 default that clears multicursors; `<esc>` clears them instead)
 
 ### Buffer Operations (`<leader>b`)
 
 - `<leader>bd` - Delete buffer
 - `<leader>bD` - Force delete buffer
 - `<leader>bf` - Find buffers (mini.pick)
-- `<leader>bh` - Buffer sticks: hide
-- `<leader>bj` - Buffer sticks: jump
 - `<leader>bn` - New buffer
 - `<leader>br` - Update and source current file
 - `<leader>bo` - Toggle outline
@@ -188,7 +193,6 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 - `<leader>fe` - Oil file explorer
 - `<leader>fh` - Find help
 - `<leader>fl` - Grep current file lines
-- `<leader>fn` - Toggle global note
 - `<leader>fr` - Mini pick resume
 - `<leader>fW` - Grep live
 - `<leader>fw` - Grep word under cursor
@@ -205,31 +209,36 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 - `<leader>ls` - Workspace symbols (mini.pick)
 - `<leader>lS` - Document symbols (mini.pick)
 
-### Multicursor Operations (`<leader>c`)
+### Multicursor (native, Nvim 0.13, `:h multicursor`)
 
-- `<leader>cj` - Add cursor & match next
-- `<leader>ck` - Add cursor & match previous
-- `<leader>cJ` - Skip cursor & match next
-- `<leader>cK` - Skip cursor & match previous
-- `<leader>c/` - Add cursor & search next
-- `<leader>c#` - Add cursor & search previous
-- `<leader>cs/` - Skip cursor & search next
-- `<leader>cs#` - Skip cursor & search previous
-- `<leader>cI` - Insert visual selection (multi-cursor)
-- `<leader>cA` - Append visual selection (multi-cursor)
-- `<leader>cx` - Delete cursor (when multiple cursors active)
+No plugin: multicursor is built into Nvim 0.13. Config mappings:
+
+- `<leader>cc` - Clear cursors
+- `<esc>` - Insert/Visual: leave mode on every cursor (cursors kept); Normal: clear cursors
+
+Native keys (from `:h multicursor`):
+
+- `Q` - Toggle a cursor at the cursor position (`1Q` adds, `2Q` removes)
+- `{Visual}Q` - A cursor on each selected line, at the cursor column (enables follow mode)
+- `zq{motion}` - A cursor at each target of the motion until end of buffer: `zqw` every word, `zqgn` every search match, `zq*gvc` change each match of the word under the cursor
+- `{Visual}zq{motion}` - Same, limited to the selection: `vipzqw` each word in the paragraph, `vipzq*` each match
+- `q=` - Toggle follow mode: motions (`w`, `fx`, `*`, …) replay at each cursor
+- `gQ` - Restore the previous cursors
+- `]C` / `[C` - Jump to next/previous cursor (`]CQ` removes cursors one at a time)
+- `g CTRL-A` - Insert an ascending number at each cursor (1, 2, 3, …)
+- `<C-LeftMouse>` - Toggle a cursor at the click position
+- `CTRL-L` - Clear cursors (overridden here by split navigation, use `<esc>`)
+- Normal-mode commands, mappings, macros, and Insert-mode typing replay at each cursor; `u` undoes all cursors at once; registers are per-cursor
 
 ## Key Plugins
 
 ### Navigation & Editing
 
 - **flash.nvim** - Fast motion with `s` and `S`
-- **multicursor.nvim** - Multiple cursors with arrow keys and leader mappings
 - **oil.nvim** - File explorer (`<leader>fe`)
 - **oil-git.nvim** - Git integration for oil.nvim
 - **nvim-surround** - Surround text objects
 - **mini.pairs** - Auto-pair brackets and quotes
-- **buffer-sticks.nvim** - Buffer management and navigation
 - **outline.nvim** - Code outline viewer (`<leader>bo`)
 
 ### UI
@@ -238,12 +247,11 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 - **mini.starter** - Start screen
 - **mini.cmdline** - Command line UI
 - **mini.animate** - Smooth animations (cursor animation disabled)
-- **barbecue.nvim** - LSP breadcrumbs
+- **dropbar.nvim** - Winbar breadcrumbs (`<leader>;` pick, `[;` / `];` contexts)
 - **mini.indentscope** - Indent scope visualization
 - **virtcolumn.nvim** - Virtual column indicator
 - **auto-save.nvim** - Automatic file saving
 - **render-markdown.nvim** - Markdown rendering with LSP completion support
-- **global-note.nvim** - Global note taking (`<leader>fn`)
 
 ### Git
 
@@ -295,9 +303,8 @@ Test files follow the naming convention `test_<module>.spec.lua`.
 1. Identify the appropriate plugin file in `lua/plugins/` (ui, lsp, git, edit, move, etc.)
 2. Add the plugin declaration with `vim.pack.add({ { src = "https://github.com/..." } })`
 3. Add the plugin's setup code (e.g., `require('plugin').setup({})`) in the same file
-4. Run `:PackUpdate` to install the plugin
-5. Restart Neovim to fully load the plugin
-6. Add keymaps in `lua/keymaps.lua` if needed
+4. Restart Neovim (`:restart`): `vim.pack.add()` asks to confirm, then installs the plugin
+5. Add keymaps in `lua/keymaps.lua` if needed
 
 ### Modifying Keymaps
 

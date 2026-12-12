@@ -3,7 +3,7 @@
 --------------------------------------------------------------------------------
 
 vim.pack.add({
-    { src = "https://github.com/ember-theme/nvim", as = "ember" }
+    { src = "https://github.com/ember-theme/nvim", name = "ember" }
 })
 
 require("ember").setup({

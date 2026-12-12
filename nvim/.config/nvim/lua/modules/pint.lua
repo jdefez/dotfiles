@@ -19,6 +19,11 @@ function M.format()
         return
     end
 
+    -- Write unsaved edits first: pint formats the file on disk and the buffer
+    -- is then reloaded with :edit!, which would discard them (e.g. edits made
+    -- within auto-save's debounce delay)
+    vim.cmd.update()
+
     -- Save current cursor position
     local cursor_pos = vim.api.nvim_win_get_cursor(0)
 
@@ -30,8 +35,9 @@ function M.format()
     if exit_code == 0 then
         -- Reload buffer to show formatted content
         vim.cmd('edit!')
-        -- Restore cursor position
-        vim.api.nvim_win_set_cursor(0, cursor_pos)
+        -- Restore cursor position (clamped: formatting can remove lines)
+        local last_line = vim.api.nvim_buf_line_count(0)
+        vim.api.nvim_win_set_cursor(0, { math.min(cursor_pos[1], last_line), cursor_pos[2] })
         vim.notify('Formatted with Pint', vim.log.levels.INFO)
     else
         vim.notify('Pint failed: ' .. result, vim.log.levels.ERROR)

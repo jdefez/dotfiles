@@ -44,9 +44,16 @@ vim.api.nvim_create_user_command(
 
         local term_buff_id = find_terminal_buffer()
 
+        -- Window already showing the terminal in this tab, if any
+        local term_win = term_buff_id and vim.iter(vim.fn.win_findbuf(term_buff_id)):find(function(win)
+            return vim.api.nvim_win_get_tabpage(win) == vim.api.nvim_get_current_tabpage()
+        end)
+
         if term_buff_id == nil then
             vim.cmd(split .. ' | terminal')
             term_buff_id = vim.api.nvim_get_current_buf()
+        elseif term_win then
+            vim.api.nvim_set_current_win(term_win)
         else
             vim.api.nvim_open_win(term_buff_id, true, {
                 vertical = split == 'vsplit',
@@ -56,31 +63,23 @@ vim.api.nvim_create_user_command(
         vim.api.nvim_win_set_cursor(0, { 1, 0 })
         vim.api.nvim_feedkeys('i', 'n', false)
 
-        vim.cmd('setlocal colorcolumn=""')
+        vim.wo.colorcolumn = ''
 
-        -- Toggle terminal
-        vim.api.nvim_buf_set_keymap(term_buff_id, 'n', 't',
-            [[:q<CR>]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-t>',
-            [[<C-\><C-n>:q<CR>]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
+        local map = function(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, { buf = term_buff_id, silent = true, desc = desc })
+        end
 
-        -- Esc and jump
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-h>',
-            [[<C-\><C-n><C-h><c-w>h]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-k>',
-            [[<C-\><C-n><C-h><c-w>k]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
+        -- Toggle terminal (hide the window, keep the buffer)
+        map('n', 't', '<Cmd>quit<CR>', 'Hide terminal')
+        map('t', '<C-t>', '<Cmd>quit<CR>', 'Hide terminal')
 
-        -- Close terminal
-        vim.api.nvim_buf_set_keymap(term_buff_id, 'n', 'x',
-            [[:bdelete!<CR>]],
-            { noremap = true, silent = true, desc = 'Close terminal' })
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-x>',
-            [[<C-\><C-n>:bdelete!<CR>]],
-            { noremap = true, silent = true, desc = 'Close terminal' })
+        -- Leave terminal mode and jump to the split on the left / above
+        map('t', '<C-h>', '<C-\\><C-n><C-w>h', 'Go to the left window')
+        map('t', '<C-k>', '<C-\\><C-n><C-w>k', 'Go to the upper window')
+
+        -- Close terminal (delete the buffer and its job)
+        map('n', 'x', '<Cmd>bdelete!<CR>', 'Close terminal')
+        map('t', '<C-x>', '<Cmd>bdelete!<CR>', 'Close terminal')
     end,
     {
         desc = 'Open a terminal buffer',

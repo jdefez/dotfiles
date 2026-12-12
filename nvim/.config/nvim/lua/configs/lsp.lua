@@ -31,7 +31,6 @@ vim.lsp.enable({
     "jsonls",
     "lemminx", -- xml
     "lua_ls",
-    "pest_ls",
     "phpactor",
     "yamlls",
 })
@@ -58,7 +57,7 @@ local severity = vim.diagnostic.severity
 vim.diagnostic.config({
     underline = true,
     virtual_text = false,
-    virtual_line = false,
+    virtual_lines = false,
     update_in_insert = false,
     severity_sort = false,
     float = {

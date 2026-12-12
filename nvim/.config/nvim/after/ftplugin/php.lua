@@ -2,6 +2,5 @@
 -- PHP
 --------------------------------------------------------------------------------
 
-local option = vim.opt
-
-option.commentstring = '// %s'
+-- buffer-local: the runtime php ftplugin sets `/* %s */`
+vim.bo.commentstring = '// %s'

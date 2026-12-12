@@ -1,3 +1,3 @@
 vim.pack.add({
-    { src = "https://github.com/nvim-lua/plenary.nvim" },  -- neogit, phpactor dependency
+    { src = "https://github.com/nvim-lua/plenary.nvim" },  -- phpactor.nvim, todo-comments dependency
 })
