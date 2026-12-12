@@ -7,6 +7,7 @@ set -xg EDITOR nvim
 
 # User paths
 set -gx fish_user_paths \
+    /home/jean/.local/share/bob/nvim-bin \
     /home/jean/.local/bin \
     /home/jean/.claude \
     /home/jean/.cargo/bin \
