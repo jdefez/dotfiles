@@ -2,5 +2,5 @@
 -- commands loader
 --------------------------------------------------------------------------------
 
-require('commands/copy-path')
-require('commands/term')
+require('commands.copy-path')
+require('commands.term')

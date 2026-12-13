@@ -138,6 +138,7 @@ keymap.set("n", "<leader>lh", function() vim.lsp.inlay_hint.enable(not vim.lsp.i
 keymap.set("n", "<Leader>li", function() vim.lsp.buf.implementation() end, { desc = "Implementations" })
 keymap.set("n", "<Leader>lk", function() vim.lsp.buf.hover() end, { desc = "Hover" })
 keymap.set("n", "<leader>ll", function() vim.diagnostic.setloclist() end, { desc = "List diagnostics" })
+keymap.set("n", "<leader>ln", function() vim.lsp.buf.rename() end, { desc = "Rename (also grn)" })
 keymap.set("n", "<leader>lo", "<cmd>Outline<CR>", { desc = "Toggle outline" })
 keymap.set("n", '<leader>lr', '<Cmd>Pick lsp scope="references"<CR>', { desc = 'References' })
 keymap.set("n", '<leader>ls', '<Cmd>Pick lsp scope="workspace_symbol"<CR>', { desc = 'Symbols workspace' })

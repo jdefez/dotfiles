@@ -27,7 +27,7 @@ end
 -- Change to a directory
 
 function M.change_to_directory(path)
-    print('Changing directory to ' .. path)
+    vim.notify('Changing directory to ' .. path, vim.log.levels.INFO)
     vim.cmd('cd ' .. vim.fn.fnameescape(path))
 end
 
@@ -51,7 +51,7 @@ function M.find_root_dir(session_data)
     local bufname = vim.api.nvim_buf_get_name(bufnr)
 
     if not bufname or bufname == '' then
-        print('No buffer loaded, cannot determine project root')
+        vim.notify('No buffer loaded, cannot determine project root', vim.log.levels.WARN)
         return
     end
 
@@ -59,7 +59,7 @@ function M.find_root_dir(session_data)
     local root_dir = M.find_git_root(buf_dir)
 
     if not root_dir then
-        print('No .git directory found, keeping current directory')
+        vim.notify('No .git directory found, keeping current directory', vim.log.levels.WARN)
         return
     end
 

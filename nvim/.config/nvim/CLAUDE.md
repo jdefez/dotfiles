@@ -204,10 +204,15 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 - `<leader>lf` - Format buffer
 - `<leader>li` - Go to implementation
 - `<leader>lw` - Show diagnostic float
+- `<leader>ln` - Rename symbol
 - `<leader>lk` - Hover documentation
 - `<leader>lr` - Find references (mini.pick)
 - `<leader>ls` - Workspace symbols (mini.pick)
 - `<leader>lS` - Document symbols (mini.pick)
+
+Built-in 0.13 LSP maps also work (`:h lsp-defaults`): `grn` rename, `gra` code action,
+`grr` references, `gri` implementation, `grt` type definition, `grx` run codelens,
+`gO` document symbols, `K` hover, `<C-w>d` diagnostic float, `<C-s>` (insert) signature help.
 
 ### Multicursor (native, Nvim 0.13, `:h multicursor`)
 

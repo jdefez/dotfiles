@@ -23,6 +23,8 @@ option.ignorecase = true
 option.fillchars = { eob = " " }
 option.cursorline = true
 option.scrolloff = 8
+option.scrolloffpad = 1 -- keep the scrolloff margin at end of file (0.13)
+option.shortmess:append("u") -- no undo/redo messages (0.13)
 option.splitbelow = true
 option.splitright = true
 
@@ -46,8 +48,15 @@ vim.api.nvim_create_autocmd('CompleteChanged', {
     end,
 })
 
+-- Briefly highlight yanked text (vim.hl.hl_op replaces the deprecated
+-- vim.hl.on_yank in 0.13; add 'TextPutPost' to also flash pasted text)
+vim.api.nvim_create_autocmd('TextYankPost', {
+    group = vim.api.nvim_create_augroup('user.yank_highlight', { clear = true }),
+    callback = function() vim.hl.hl_op() end,
+})
+
 window.foldmethod = 'expr'
-window.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+window.foldexpr = vim.treesitter.foldexpr -- Lua function (0.13); LSP folding not used: phpactor has none
 vim.o.foldlevel = 99      -- start with all folds open
 vim.o.foldlevelstart = 99 -- same, for new buffers
 vim.o.foldenable = true   -- enable folding

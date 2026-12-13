@@ -18,7 +18,7 @@ vim.api.nvim_create_user_command('Copypath',
 
         if path ~= nil then
             vim.fn.setreg('+', path)
-            print('Path copied : ' .. path)
+            vim.notify('Path copied: ' .. path, vim.log.levels.INFO)
         end
     end,
     {
