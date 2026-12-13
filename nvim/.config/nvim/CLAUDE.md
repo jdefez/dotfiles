@@ -174,7 +174,7 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 
 ### Leader Key Groups
 
-- `<leader>b` - Buffer operations (delete, find, new, update & source, copy path)
+- `<leader>b` - Buffer operations (delete, delete others, find, new, update & source, copy path)
 - `<leader>c` - Multicursor (clear cursors)
 - `<leader>f` - File/Find operations (uses mini.pick for files, grep, help)
 - `<leader>g` - Git operations (Neogit, CodeDiff, gitsigns hunks)
@@ -200,6 +200,7 @@ Leader key is `<space>`. All keymaps are defined in `lua/keymaps.lua`.
 - `<leader>bD` - Force delete buffer
 - `<leader>bf` - Find buffers (mini.pick)
 - `<leader>bn` - New buffer
+- `<leader>bo` - Delete all other file buffers (keeps window layout and the `:Term` terminal; prompts on unsaved changes)
 - `<leader>br` - Update and source current file
 - `<leader>bp` - Copy filename (`:Copypath filename`)
 - `<leader>bP` - Copy relative path (`:Copypath relative`)
