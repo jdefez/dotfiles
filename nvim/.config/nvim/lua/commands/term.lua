@@ -58,29 +58,24 @@ vim.api.nvim_create_user_command(
 
         vim.cmd('setlocal colorcolumn=""')
 
+        -- pinned: survives :only (0.13 'winpinned')
+        vim.wo.winpinned = true
+
+        local map = function(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, { buf = term_buff_id, silent = true, desc = desc })
+        end
+
         -- Toggle terminal
-        vim.api.nvim_buf_set_keymap(term_buff_id, 'n', 't',
-            [[:q<CR>]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-t>',
-            [[<C-\><C-n>:q<CR>]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
+        map('n', 't', [[:q<CR>]], 'Toggle terminal')
+        map('t', '<C-t>', [[<C-\><C-n>:q<CR>]], 'Toggle terminal')
 
         -- Esc and jump
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-h>',
-            [[<C-\><C-n><C-h><c-w>h]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-k>',
-            [[<C-\><C-n><C-h><c-w>k]],
-            { noremap = true, silent = true, desc = 'Toggle terminal' })
+        map('t', '<C-h>', [[<C-\><C-n><C-w>h]], 'To left split')
+        map('t', '<C-k>', [[<C-\><C-n><C-w>k]], 'To top split')
 
         -- Close terminal
-        vim.api.nvim_buf_set_keymap(term_buff_id, 'n', 'x',
-            [[:bdelete!<CR>]],
-            { noremap = true, silent = true, desc = 'Close terminal' })
-        vim.api.nvim_buf_set_keymap(term_buff_id, 't', '<C-x>',
-            [[<C-\><C-n>:bdelete!<CR>]],
-            { noremap = true, silent = true, desc = 'Close terminal' })
+        map('n', 'x', [[:bdelete!<CR>]], 'Close terminal')
+        map('t', '<C-x>', [[<C-\><C-n>:bdelete!<CR>]], 'Close terminal')
     end,
     {
         desc = 'Open a terminal buffer',

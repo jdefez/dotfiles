@@ -41,7 +41,10 @@ require("mini.statusline").setup({})
 require("barbecue").setup({
     theme = "default"
 })
-require("global-note").setup({})
+require("global-note").setup({
+    -- pinned: the note float survives :fclose (0.13 'winpinned')
+    post_open = function(_, win) vim.wo[win].winpinned = true end,
+})
 require("mini.sessions").setup({
     autoread = false,
     autowrite = true,

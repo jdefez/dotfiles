@@ -38,8 +38,8 @@ keymap.set("n", "<C-j>", "<c-w>j", { desc = "To bottom split" })
 -- [b] for buffer
 --------------------------------------------------------------------------------
 
-keymap.set("n", "<leader>bd", '<cmd>lua MiniBufremove.delete()<CR>', { desc = "Delete buffer" })
-keymap.set("n", "<leader>bD", '<Cmd>lua MiniBufremove.delete(0, true)<CR>', { desc = "Delete! buffer" })
+keymap.set("n", "<leader>bd", function() MiniBufremove.delete() end, { desc = "Delete buffer" })
+keymap.set("n", "<leader>bD", function() MiniBufremove.delete(0, true) end, { desc = "Delete! buffer" })
 keymap.set("n", "<leader>bf", "<cmd>Pick buffers<CR>", { desc = "Find buffers" })
 keymap.set("n", "<leader>bn", ":enew<CR>", { desc = "New buffer" })
 keymap.set("n", "<leader>br", ":update<CR> :source<CR>", { desc = "Update and source" })
@@ -157,7 +157,7 @@ keymap.set("n", "<leader>go", "<cmd>Neogit kind=vsplit<CR>", { desc = "Neogit op
 keymap.set({ 'n', 'x' }, '<leader>la', function()
     require("fastaction").code_action()
 end, { desc = "Display code actions" })
-keymap.set("n", "<Leader>ld", '<Cmd>lua vim.lsp.buf.definition()<CR>', { desc = "Source definition" })
+keymap.set("n", "<Leader>ld", vim.lsp.buf.definition, { desc = "Source definition" })
 keymap.set("n", "<leader>lf", function()
     if vim.bo.filetype == 'php' then
         require('modules.pint').format()
@@ -168,19 +168,18 @@ end, { desc = "Format buffer" })
 keymap.set("n", "<leader>lh", function()
   vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
 end, { desc = "Toggle inlay hints" })
-keymap.set("n", "<Leader>li", '<Cmd>lua vim.lsp.buf.implementation()<CR>', { desc = "Implementations" })
-keymap.set("n", "<Leader>lk", '<Cmd>lua vim.lsp.buf.hover()<CR>', { desc = "Hover" })
+keymap.set("n", "<Leader>li", vim.lsp.buf.implementation, { desc = "Implementations" })
+keymap.set("n", "<Leader>lk", vim.lsp.buf.hover, { desc = "Hover" })
 keymap.set("n", "<leader>lo", "<cmd>Outline<CR>", { desc = "Toggle outline" })
 keymap.set("n", '<leader>lr', '<Cmd>Pick lsp scope="references"<CR>', { desc = 'References' })
 keymap.set("n", '<leader>ls', '<Cmd>Pick lsp scope="workspace_symbol"<CR>', { desc = 'Symbols workspace' })
 keymap.set("n", '<leader>lS', '<Cmd>Pick lsp scope="document_symbol"<CR>', { desc = 'Symbols document' })
 keymap.set("n", "<Leader>lw", vim.diagnostic.open_float, { desc = "Show diagnostic" })
-keymap.set("n", "<leader>lW", function() vim.diagnostic.setloclist() end, { desc = "Show diagnostic loclist" })
+keymap.set("n", "<leader>lW", vim.diagnostic.setloclist, { desc = "Show diagnostic loclist" })
 keymap.set("n", "[[", function() require("lsp-document-highlight").jump(-vim.v.count1, true) end,
     { desc = "Jump to next highlight" })
 keymap.set("n", "]]", function() require("lsp-document-highlight").jump(vim.v.count1, true) end,
     { desc = "Jump to previous highlight" })
--- todo: toggle inlay hints
 
 --------------------------------------------------------------------------------
 -- [p] for php
@@ -202,12 +201,14 @@ keymap.set({ "n" }, "<leader>qt", function() quicker.toggle() end, { desc = "Tog
 -- [s] for session
 --------------------------------------------------------------------------------
 
-local session_new = 'MiniSessions.write(vim.fn.input("Session name: "))'
-
-keymap.set('n', '<leader>sd', '<Cmd>lua MiniSessions.select("delete")<CR>', { desc = 'Delete' })
-keymap.set('n', '<leader>sn', '<Cmd>lua ' .. session_new .. '<CR>', { desc = 'New' })
-keymap.set('n', '<leader>sr', '<Cmd>lua MiniSessions.select("read")<CR>', { desc = 'Read' })
-keymap.set('n', '<leader>sw', '<Cmd>lua MiniSessions.write()<CR>', { desc = 'Write current' })
+keymap.set('n', '<leader>sd', function() MiniSessions.select("delete") end, { desc = 'Delete' })
+keymap.set('n', '<leader>sn', function()
+    vim.ui.input({ prompt = "Session name: " }, function(name)
+        if name and name ~= "" then MiniSessions.write(name) end
+    end)
+end, { desc = 'New' })
+keymap.set('n', '<leader>sr', function() MiniSessions.select("read") end, { desc = 'Read' })
+keymap.set('n', '<leader>sw', function() MiniSessions.write() end, { desc = 'Write current' })
 
 --------------------------------------------------------------------------------
 -- [t] for terminal

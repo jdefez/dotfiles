@@ -23,8 +23,13 @@ vim.api.nvim_create_user_command('Copypath',
     end,
     {
         nargs = '*',
+        -- 0.13: customlist items can be dicts, the menu shows the actual path
         complete = function()
-            return { 'filename', 'relative', 'absolute' }
+            return {
+                { word = 'filename', menu = vim.fn.expand('%:t') },
+                { word = 'relative', menu = vim.fn.expand('%:~:.') },
+                { word = 'absolute', menu = vim.fn.expand('%:p') },
+            }
         end,
         desc = 'Copy buffer path to the clipboard (absolute, relative or filename)',
     }

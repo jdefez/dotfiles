@@ -23,6 +23,7 @@ option.ignorecase = true
 option.fillchars = { eob = " " }
 option.cursorline = true
 option.scrolloff = 8
+option.scrolloffpad = 1 -- keep scrolloff honoured at end of file
 -- option.inccommand = "nosplit" -- default
 option.splitbelow = true
 option.splitright = true
@@ -36,9 +37,31 @@ option.shortmess:append("u") -- no undo/redo messages
 -- option.autoread = true -- default (0.13: uses file-system watchers)
 
 window.foldmethod = 'expr'
-window.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+window.foldexpr = vim.treesitter.foldexpr -- 0.13: Lua function accepted
 vim.o.foldlevel = 99      -- start with all folds open
 vim.o.foldlevelstart = 99 -- same, for new buffers
 -- vim.o.foldenable = true -- default
 
 -- vim.cmd.filetype("plugin indent on") -- default
+
+--------------------------------------------------------------------------------
+-- highlight yanked / put text (0.13: replaces vim.hl.on_yank())
+--------------------------------------------------------------------------------
+
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+    group = vim.api.nvim_create_augroup("hl_op", { clear = true }),
+    callback = function() vim.hl.hl_op({ higroup = "Visual", timeout = 200 }) end,
+})
+
+--------------------------------------------------------------------------------
+-- pinned windows: survive :only / :fclose (0.13 'winpinned')
+--------------------------------------------------------------------------------
+
+vim.api.nvim_create_autocmd("BufWinEnter", {
+    group = vim.api.nvim_create_augroup("winpinned", { clear = true }),
+    callback = function(args)
+        if vim.bo[args.buf].filetype == "Outline" then
+            vim.wo.winpinned = true
+        end
+    end,
+})
