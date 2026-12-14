@@ -159,7 +159,7 @@ after `<leader>`.
 ### Leader Groups
 
 - `<leader>b` - Buffers
-  - `bd`/`bD` delete / force delete, `bf` find, `bn` new,
+  - `bd`/`bD` delete / force delete, `bo` delete others, `bf` find, `bn` new,
     `br` update & source, `bp`/`bP` copy filename / relative path
 - `<leader>c` - Multicursor (multicursor.nvim)
   - `cj`/`ck` add & match next/prev, `cJ`/`cK` skip & match,

@@ -42,6 +42,15 @@ keymap.set("n", "<leader>bd", function() MiniBufremove.delete() end, { desc = "D
 keymap.set("n", "<leader>bD", function() MiniBufremove.delete(0, true) end, { desc = "Delete! buffer" })
 keymap.set("n", "<leader>bf", "<cmd>Pick buffers<CR>", { desc = "Find buffers" })
 keymap.set("n", "<leader>bn", ":enew<CR>", { desc = "New buffer" })
+keymap.set("n", "<leader>bo", function()
+    local current = vim.api.nvim_get_current_buf()
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        -- only regular file buffers: keep terminals, help, plugin buffers
+        if buf ~= current and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" then
+            MiniBufremove.delete(buf)
+        end
+    end
+end, { desc = "Delete other buffers" })
 keymap.set("n", "<leader>br", ":update<CR> :source<CR>", { desc = "Update and source" })
 keymap.set("n", "<leader>bp", '<cmd>Copypath filename<CR>', { desc = "Copy filename" })
 keymap.set("n", "<leader>bP", '<cmd>Copypath relative<CR>', { desc = "Copy relative path" })
