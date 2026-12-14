@@ -17,11 +17,7 @@ require("fyler").setup({
     extensions = {
         git = { enabled = true }
     },
-    views = {
-        finder = {
-            follow_current_file = false,
-        }
-    },
+    follow_current_file = false,
     ui = {
         hidden_items = {
             switches = {},

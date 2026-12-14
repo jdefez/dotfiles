@@ -112,9 +112,7 @@ keymap.set(
     "n",
     "<leader>fo",
     function()
-        local fyler = require("fyler")
-        fyler.toggle({ kind = 'split_right_most' })
-        fyler.navigate(vim.fn.expand('%:p'))
+        require("fyler").open({ kind = 'split_right_most', follow_current_file = true })
     end,
     { desc = "Focus file" }
 )
