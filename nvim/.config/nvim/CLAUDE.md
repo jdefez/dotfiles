@@ -71,7 +71,7 @@ lua/
 │   ├── lsp.lua            -- Mason, lspconfig, phpactor, sonarqube, ...
 │   ├── ui.lua             -- ui2, mini.*, barbecue, auto-save, ...
 │   ├── git.lua            -- gitsigns, diffview, neogit
-│   ├── edit.lua           -- surround, pairs, multicursor, supermaven, ...
+│   ├── edit.lua           -- surround, pairs, todo-comments, supermaven, ...
 │   └── move.lua           -- fyler, mini.pick, flash, quicker, outline
 ├── commands/
 │   ├── init.lua           -- Commands loader
@@ -161,10 +161,7 @@ after `<leader>`.
 - `<leader>b` - Buffers
   - `bd`/`bD` delete / force delete, `bo` delete others, `bf` find, `bn` new,
     `br` update & source, `bp`/`bP` copy filename / relative path
-- `<leader>c` - Multicursor (multicursor.nvim)
-  - `cj`/`ck` add & match next/prev, `cJ`/`cK` skip & match,
-    `c/`/`c#` add & search, `cs/`/`cs#` skip & search,
-    `cI`/`cA` insert/append on visual selection, `cx` delete cursor
+- `<leader>c` - Multicursor: `cc` clear cursors
 - `<leader>f` - Files
   - `ff` find files, `fe` file explorer (fyler), `fo` focus current file
     in fyler, `fh` help, `fl` grep current file lines, `fn` global note,
@@ -186,26 +183,28 @@ after `<leader>`.
 
 ### Other Keymaps
 
-- `jk` (insert) → Escape; `<esc>` → clear search highlight
+- `jk` (insert) → Escape
+- `<esc>` → Insert/Visual: leave mode (multicursors kept) + clear search
+  highlight; Normal: clear search highlight + multicursors
 - `Y` → yank to end of line
 - `<C-h/j/k/l>` → move between splits
 - `s` → Flash jump; `r` (operator-pending) → remote Flash
 - `[[` / `]]` → previous/next LSP document highlight
-- Multicursor: `<up>`/`<down>` add cursor, `<S-up>`/`<S-down>` skip,
-  `ga{motion}` add cursors over motion, `M` (visual) match by regex,
-  `<C-q>` toggle cursor; with multiple cursors: `<left>`/`<right>` rotate,
-  `<esc>` enable/clear
+- Multicursor (built-in, `:h multicursor`, summary in `keymaps.lua`):
+  defaults `Q` toggle, `zq{motion}` cursors at every target, `]C`/`[C`
+  jump, `gQ` restore. `<C-l>` intentionally overrides the 0.13 default that
+  clears multicursors (split navigation) → `<esc>` / `<leader>cc` clear them
 - `<esc>` (terminal) → normal mode
 
 Note: since Neovim 0.13, `Q` is the built-in multicursor toggle (it no longer
-replays the last macro).
+replays the last macro — use `@@`).
 
 ## Key Plugins
 
 - **Navigation**: fyler.nvim, mini.pick, flash.nvim, quicker.nvim,
   outline.nvim
 - **Editing**: nvim-surround, mini.pairs, mini.indentscope,
-  multicursor.nvim, todo-comments.nvim, supermaven-nvim (`<Tab>` accept,
+  todo-comments.nvim, supermaven-nvim (`<Tab>` accept,
   `<C-]>` clear, `<C-w>` accept word)
 - **UI**: built-in ui2 (`vim._core.ui2`), mini.statusline, mini.cmdline,
   mini.clue, mini.animate (cursor animation off), mini.extra,

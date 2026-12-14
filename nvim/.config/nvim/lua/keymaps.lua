@@ -2,7 +2,22 @@ local keymap = vim.keymap
 
 keymap.set('n', 'Y', 'yy$')
 keymap.set("i", "jk", "<ESC>", { desc = "Escape" })
-keymap.set({ "n", "i", "v" }, "<esc>", "<ESC><cmd>:nohl<CR>")
+
+-- Clear native multicursors in the current buffer (documented API: the
+-- "nvim.multicursor" extmark namespace, :h mcursor-api)
+local function clear_cursors()
+    local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+end
+
+-- Two-step <esc> with multicursors: in Insert/Visual it leaves the mode on
+-- every cursor (cursors are kept), in Normal it clears them.
+keymap.set({ "i", "x" }, "<esc>", "<Esc><Cmd>nohlsearch<CR>",
+    { desc = "Leave mode, clear search highlight" })
+keymap.set("n", "<esc>", function()
+    vim.cmd("nohlsearch")
+    clear_cursors()
+end, { desc = "Clear search highlight and multicursors" })
 
 require("mini.clue").setup({
     -- Register `<Leader>` as trigger
@@ -29,6 +44,10 @@ require("mini.clue").setup({
 --- Move
 --------------------------------------------------------------------------------
 
+-- NOTE: <C-l> intentionally overrides the 0.13 default (nohlsearch, diffupdate,
+-- clear multicursors, redraw). Ctrl works the same on macOS and Linux, unlike
+-- Alt/Option. Search highlights and multicursors are cleared by <esc> instead;
+-- use :diffupdate / :redraw if ever needed.
 keymap.set("n", "<C-h>", "<c-w>h", { desc = "To left split" })
 keymap.set("n", "<C-l>", "<c-w>l", { desc = "To right split" })
 keymap.set("n", "<C-k>", "<c-w>k", { desc = "To top split" })
@@ -57,71 +76,26 @@ keymap.set("n", "<leader>bP", '<cmd>Copypath relative<CR>', { desc = "Copy relat
 -- keymap.set("n", "<leader>bt", ':Undotree<CR>', { desc = "Open undotree" })
 
 --------------------------------------------------------------------------------
--- [c] for cursor
+-- [c] for multicursor (native 0.13, :h multicursor)
 --------------------------------------------------------------------------------
+-- Defaults (no mapping needed):
+--   Q                toggle a cursor here ([count]: 1Q add, 2Q remove)
+--   {Visual}Q        a cursor on each line of the selection
+--   zq{motion}       cursors at every target of {motion} until end of buffer
+--                      zqw every word · zq* / zqgn every match
+--                      zq*gvc → change every match of the word
+--   {Visual}zq{mo}   same, limited to the selection (vipzq*, <C-v>3jzql)
+--   <C-LeftMouse>    toggle a cursor at the click
+--   q=               toggle 'follow' mode (motions replayed at each cursor)
+--   ]C / [C          jump to next / previous cursor (]CQ removes one)
+--   g<C-a>           insert 1, 2, 3, … at the cursors
+--   <C-l>            clear cursors (overridden by split move → <esc>)
+--   gQ               restore the previous cursors
+--   u                undo is atomic (all cursors at once)
+-- Registers are per-cursor; yanks are joined when the session ends.
 
-local mc = require("multicursor-nvim")
 
--- Add or skip cursor above/below the main cursor.
-
-keymap.set({ "n", "x" }, "<up>", function() mc.lineAddCursor(-1) end, { desc = "Add up" })
-keymap.set({ "n", "x" }, "<down>", function() mc.lineAddCursor(1) end, { desc = "Add down" })
-keymap.set({ "n", "x" }, "<s-up>", function() mc.lineSkipCursor(-1) end, { desc = "Skip up" })
-keymap.set({ "n", "x" }, "<s-down>", function() mc.lineSkipCursor(1) end, { desc = "Skip down" })
-
--- Add or skip adding a new cursor by matching word/selection
-
-keymap.set({ "n", "x" }, "<leader>cj", function() mc.matchAddCursor(1) end, { desc = "Add & match next" })
-keymap.set({ "n", "x" }, "<leader>ck", function() mc.matchAddCursor(-1) end, { desc = "Add & match previous" })
-keymap.set({ "n", "x" }, "<leader>cJ", function() mc.matchSkipCursor(1) end, { desc = "Skip & match next" })
-keymap.set({ "n", "x" }, "<leader>cK", function() mc.matchSkipCursor(-1) end, { desc = "Skip & match previous" })
-
--- match new cursors within visual selections by regex.
-
-keymap.set("x", "M", mc.matchCursors)
-
--- Add a cursor and jump to the next/previous search result.
-
-keymap.set("n", "<leader>c/", function() mc.searchAddCursor(1) end, { desc = "Add & search next" })
-keymap.set("n", "<leader>c#", function() mc.searchAddCursor(-1) end, { desc = "Add & search previous" })
-
--- Jump to the next/previous search result without adding a cursor.
-
-keymap.set("n", "<leader>cs/", function() mc.searchSkipCursor(1) end, { desc = "Skip & search next" })
-keymap.set("n", "<leader>cs#", function() mc.searchSkipCursor(-1) end, { desc = "Skip & search previous" })
-
--- Pressing `gaip` will add a cursor on each line of a paragraph.
-
-keymap.set("n", "ga", mc.addCursorOperator)
-
--- Append/insert for each line of visual selections. Similar to block selection insertion.
-
-keymap.set("x", "<leader>cI", mc.insertVisual, { desc = "Insert visual selection" })
-keymap.set("x", "<leader>cA", mc.appendVisual, { desc = "Append visual selection" })
-
--- Disable and enable cursors.
-keymap.set({ "n", "x" }, "<c-q>", mc.toggleCursor, { desc = "Toggle cursors" })
-
--- Mappings defined in a keymap layer only apply when there are multiple
--- cursors. This lets you have overlapping mappings.
-
-mc.addKeymapLayer(function(layerSet)
-    -- Select a different cursor as the main one.
-    layerSet({ "n", "x" }, "<left>", mc.prevCursor, { desc = "Rotate to previous cursor" })
-    layerSet({ "n", "x" }, "<right>", mc.nextCursor, { desc = "Rotate to next cursor" })
-
-    -- Delete the main cursor.
-    layerSet({ "n", "x" }, "<leader>cx", mc.deleteCursor, { desc = "Delete cursor" })
-
-    -- Enable and clear cursors using escape.
-    layerSet("n", "<esc>", function()
-        if not mc.cursorsEnabled() then
-            mc.enableCursors()
-        else
-            mc.clearCursors()
-        end
-    end, { desc = "Enable/clear cursors" })
-end)
+keymap.set("n", "<leader>cc", clear_cursors, { desc = "Clear cursors" })
 
 --------------------------------------------------------------------------------
 -- [f] for file
