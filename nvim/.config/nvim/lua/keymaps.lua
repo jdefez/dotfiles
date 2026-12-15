@@ -102,6 +102,16 @@ keymap.set("n", "<leader>bP", '<cmd>Copypath relative<CR>', { desc = "Copy relat
 keymap.set("n", "<leader>cc", clear_cursors, { desc = "Clear cursors" })
 
 --------------------------------------------------------------------------------
+-- dropbar (winbar breadcrumbs)
+--------------------------------------------------------------------------------
+
+local dropbar_api = require("dropbar.api")
+
+keymap.set("n", "<leader>;", dropbar_api.pick, { desc = "Pick symbols in winbar" })
+keymap.set("n", "[;", dropbar_api.goto_context_start, { desc = "Go to start of current context" })
+keymap.set("n", "];", dropbar_api.select_next_context, { desc = "Select next context" })
+
+--------------------------------------------------------------------------------
 -- [f] for file
 --------------------------------------------------------------------------------
 

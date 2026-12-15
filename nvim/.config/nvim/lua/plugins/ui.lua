@@ -12,8 +12,8 @@ vim.pack.add({
     { src = "https://github.com/nvim-mini/mini.sessions" },
     { src = "https://github.com/nvim-mini/mini.cmdline" },
     { src = "https://github.com/nvim-mini/mini.clue" },
-    { src = "https://github.com/SmiteshP/nvim-navic" }, -- barbecue dependency
-    { src = "https://github.com/utilyre/barbecue.nvim" },
+    -- winbar breadcrumbs; enabled by its plugin/ file, no setup() needed
+    { src = "https://github.com/Bekaboo/dropbar.nvim", version = vim.version.range('*') },
     { src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
     { src = "https://github.com/backdround/global-note.nvim" },
 })
@@ -38,9 +38,6 @@ require("mini.animate").setup({
     }
 })
 require("mini.statusline").setup({})
-require("barbecue").setup({
-    theme = "default"
-})
 require("global-note").setup({
     -- pinned: the note float survives :fclose (0.13 'winpinned')
     post_open = function(_, win) vim.wo[win].winpinned = true end,

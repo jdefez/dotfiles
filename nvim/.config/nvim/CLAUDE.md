@@ -69,7 +69,7 @@ lua/
 │   ├── icons.lua          -- mini.icons, nvim-web-devicons
 │   ├── treesitter.lua     -- nvim-treesitter (main branch) parsers
 │   ├── lsp.lua            -- Mason, lspconfig, phpactor, sonarqube, ...
-│   ├── ui.lua             -- ui2, mini.*, barbecue, auto-save, ...
+│   ├── ui.lua             -- ui2, mini.*, dropbar, auto-save, ...
 │   ├── git.lua            -- gitsigns, diffview, neogit
 │   ├── edit.lua           -- surround, pairs, todo-comments, supermaven, ...
 │   └── move.lua           -- fyler, mini.pick, flash, quicker, outline
@@ -191,6 +191,8 @@ after `<leader>`.
 - `<C-h/j/k/l>` → move between splits
 - `s` → Flash jump; `r` (operator-pending) → remote Flash
 - `[[` / `]]` → previous/next LSP document highlight
+- `<leader>;` → Dropbar: pick a winbar symbol; `[;` / `];` → start of
+  current / next context
 - Treesitter selection: `<CR>` (normal, file buffers only) starts on the node
   under cursor; visual `<CR>`/`<BS>` → built-in `an`/`in` (expand/shrink).
   Other defaults: `]n`/`[n`, `]N`/`[N` (extend to sibling), `al`/`il`
@@ -212,7 +214,7 @@ replays the last macro — use `@@`).
   `<C-]>` clear, `<C-w>` accept word)
 - **UI**: built-in ui2 (`vim._core.ui2`), mini.statusline, mini.cmdline,
   mini.clue, mini.animate (cursor animation off), mini.extra,
-  mini.bufremove, barbecue.nvim + nvim-navic, virtcolumn.nvim,
+  mini.bufremove, dropbar.nvim (winbar breadcrumbs), virtcolumn.nvim,
   auto-save.nvim, render-markdown.nvim, global-note.nvim
 - **Git**: gitsigns.nvim, diffview.nvim, neogit
 - **LSP**: nvim-lspconfig, mason.nvim, phpactor.nvim, sonarqube.nvim,
