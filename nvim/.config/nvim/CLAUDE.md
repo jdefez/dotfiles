@@ -160,7 +160,8 @@ after `<leader>`.
 
 - `<leader>b` - Buffers
   - `bd`/`bD` delete / force delete, `bo` delete others, `bf` find, `bn` new,
-    `br` update & source, `bp`/`bP` copy filename / relative path
+    `br` update & source, `bR` save all & `:restart`, `bp`/`bP` copy
+    filename / relative path
 - `<leader>c` - Multicursor: `cc` clear cursors
 - `<leader>f` - Files
   - `ff` find files, `fe` file explorer (fyler), `fo` focus current file
@@ -190,6 +191,9 @@ after `<leader>`.
 - `<C-h/j/k/l>` → move between splits
 - `s` → Flash jump; `r` (operator-pending) → remote Flash
 - `[[` / `]]` → previous/next LSP document highlight
+- Treesitter selection: `<CR>` (normal, file buffers only) starts on the node
+  under cursor; visual `<CR>`/`<BS>` → built-in `an`/`in` (expand/shrink).
+  Other defaults: `]n`/`[n`, `]N`/`[N` (extend to sibling), `al`/`il`
 - Multicursor (built-in, `:h multicursor`, summary in `keymaps.lua`):
   defaults `Q` toggle, `zq{motion}` cursors at every target, `]C`/`[C`
   jump, `gQ` restore. `<C-l>` intentionally overrides the 0.13 default that
@@ -222,7 +226,8 @@ replays the last macro — use `@@`).
 
 1. Make changes to Lua files
 2. `<leader>br` updates (saves) and sources the current buffer
-3. For a full reload use `:restart` (or `ZR`), which restores the session
+3. For a full reload use `<leader>bR` (`:wall | restart`) or `ZR`; the
+   session (layout, buffers, cwd) is restored
 
 ### Adding a New Plugin
 

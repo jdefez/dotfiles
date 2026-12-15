@@ -71,6 +71,10 @@ keymap.set("n", "<leader>bo", function()
     end
 end, { desc = "Delete other buffers" })
 keymap.set("n", "<leader>br", ":update<CR> :source<CR>", { desc = "Update and source" })
+-- Full reload: :restart saves/restores the session (layout, buffers, cwd) and
+-- keeps v:this_session, so mini.sessions autowrite still targets the right
+-- session. Same as the built-in ZR, but writes modified buffers first.
+keymap.set("n", "<leader>bR", "<Cmd>wall<Bar>restart<CR>", { desc = "Restart nvim (keep session)" })
 keymap.set("n", "<leader>bp", '<cmd>Copypath filename<CR>', { desc = "Copy filename" })
 keymap.set("n", "<leader>bP", '<cmd>Copypath relative<CR>', { desc = "Copy relative path" })
 -- keymap.set("n", "<leader>bt", ':Undotree<CR>', { desc = "Open undotree" })
@@ -210,3 +214,21 @@ keymap.set({ "n", "x", "o" }, "s", function() flash.jump() end, { desc = "Flash 
 -- keymap.set({ "n", "x", "o" }, "S", function() flash.treesitter() end, { desc = "Flash treesitter" })
 keymap.set("o", "r", function() flash.remote() end, { desc = "Remote Flash" })
 -- keymap.set({ "o", "x" }, "R", function() flash.treesitter_search() end, { desc = "Flash Treesitter search" })
+
+--------------------------------------------------------------------------------
+-- treesitter incremental selection (built-in, :h treesitter-incremental-selection)
+--------------------------------------------------------------------------------
+-- Defaults (Visual): an / in parent / child node (LSP selection_range fallback
+-- without parser), ]n / [n next / prev node, ]N / [N extend to sibling.
+-- Also al / il: whole buffer / trimmed line.
+
+-- Normal <CR> starts a selection on the node under cursor, only in regular
+-- file buffers (quickfix, plugin & terminal buffers keep their own <CR>).
+keymap.set("n", "<CR>", function()
+    if vim.bo.buftype ~= "" then
+        return "<CR>"
+    end
+    return "van"
+end, { expr = true, remap = true, desc = "Start node selection" })
+keymap.set("x", "<CR>", "an", { remap = true, desc = "Expand to parent node" })
+keymap.set("x", "<BS>", "in", { remap = true, desc = "Shrink to child node" })
