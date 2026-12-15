@@ -66,7 +66,7 @@ lua/
 ├── plugins/               -- Plugin declarations AND setup
 │   ├── init.lua           -- Plugin loader (order matters)
 │   ├── plenary.lua        -- Dependency loaded first
-│   ├── icons.lua          -- mini.icons, nvim-web-devicons
+│   ├── icons.lua          -- mini.icons (mocks nvim-web-devicons)
 │   ├── treesitter.lua     -- nvim-treesitter (main branch) parsers
 │   ├── lsp.lua            -- Mason, lspconfig, phpactor, sonarqube, ...
 │   ├── ui.lua             -- ui2, mini.*, dropbar, auto-save, ...
