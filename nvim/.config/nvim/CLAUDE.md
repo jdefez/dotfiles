@@ -17,17 +17,20 @@ A migration plan to adopt 0.13 features is tracked in
 This configuration uses Neovim's native package manager (`vim.pack`) instead of
 external plugin managers like Lazy or Packer.
 
-### Commands (built into Neovim 0.13)
+### Commands (built into Neovim 0.13, `:h vim.pack-commands`)
 
-- **Update all packages**: `:packupdate` (add `!` to skip confirmation)
-- **Update specific package**: `:packupdate <package-name>`
+No custom commands (the former `:PackUpdate` / `:PackDelete` were removed).
+
+- **Update all packages**: `:packupdate` — downloads updates and opens a
+  review tabpage: `:write` confirms, `:quit` discards (`!` skips the review)
+- **Update specific packages**: `:packupdate <name> ...`
 - **Review updates without fetching**: `:packupdate ++offline`
-- **Sync to lockfile revisions**: `:packupdate ++lockfile`
-- **Delete package**: `:packdel <package-name>` (add `!` for active plugins)
+- **Sync to lockfile revisions**: `:packupdate ++lockfile` (fresh machine,
+  or after pulling the dotfiles)
+- **Delete packages**: `:packdel <name> ...` — only inactive plugins: remove
+  the `vim.pack.add` spec and restart first, or use `:packdel!`;
+  `:packdel ++all` removes every inactive plugin
 - **Health check**: `:checkhealth vim.pack`
-
-The former custom `:PackUpdate` / `:PackDelete` commands
-(`lua/commands/pack.lua`) are disabled and scheduled for removal.
 
 ### Adding New Plugins
 
@@ -39,9 +42,11 @@ vim.pack.add({
 })
 ```
 
-`vim.pack.add()` installs missing plugins on startup. The lock file
+`vim.pack.add()` installs missing plugins on startup, after a confirmation
+prompt. Spec fields are only `src`, `name`, `version` and `data`: other keys
+(e.g. `branch`, `as`) are silently ignored. The lock file
 `nvim-pack-lock.json` (path set by `'packlockfile'`, default location) tracks
-installed plugin revisions.
+installed plugin revisions; commit it.
 
 **IMPORTANT**: Plugin setup code (e.g., `require('plugin').setup({})`) must be
 placed in the same file where `vim.pack.add()` declares the plugin. Each plugin
@@ -75,7 +80,6 @@ lua/
 │   └── move.lua           -- fyler, mini.pick, flash, quicker, outline
 ├── commands/
 │   ├── init.lua           -- Commands loader
-│   ├── pack.lua           -- (disabled) legacy pack commands
 │   ├── copy-path.lua      -- :Copypath
 │   └── term.lua           -- :Term
 ├── colorschemes/          -- One file per colorscheme (declares + sets up)
@@ -176,6 +180,10 @@ after `<leader>`.
     `lh` toggle inlay hints, `li` implementation, `lk` hover,
     `lo` outline, `lr` references, `ls`/`lS` workspace/document symbols,
     `lw` diagnostic float, `lW` diagnostics loclist
+  - Built-in 0.13 LSP maps also work (`:h lsp-defaults`): `grn` rename,
+    `gra` code action, `grr` references, `gri` implementation,
+    `grt` type definition, `gO` document symbols, `K` hover,
+    `<C-w>d` diagnostic float, `<C-s>` (insert) signature help
 - `<leader>p` - PHP: `pm` Phpactor context menu
 - `<leader>q` - Quickfix: `qt` toggle (quicker.nvim)
 - `<leader>s` - Sessions (mini.sessions): `sd` delete, `sn` new, `sr` read,
