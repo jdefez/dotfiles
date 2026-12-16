@@ -51,6 +51,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
         if client:supports_method("textDocument/inlayHint") then
             vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
         end
+
+        -- 0.13: prefer LSP folding when supported (lua_ls, ...), treesitter
+        -- stays the default (options.lua) — phpactor has no foldingRange
+        if client:supports_method("textDocument/foldingRange") then
+            for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+                vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+                vim.wo[win][0].foldtext = vim.lsp.foldtext
+            end
+        end
     end,
 })
 

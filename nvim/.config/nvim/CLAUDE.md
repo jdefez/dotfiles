@@ -139,6 +139,7 @@ lspconfig integration is disabled (`lspconfig.enabled = false`).
 ### LSP Features
 
 - Native LSP completion with autotrigger, enabled on `LspAttach`
+  (`completeopt` has `preselect`: honours the server's preselected item)
 - Inlay hints enabled on attach when supported (toggle: `<leader>lh`)
 - Diagnostics use emoji signs: 💥 (error), ⚠️ (warn), 💡 (info), 🤘 (hint)
 - Virtual text and virtual lines disabled — use `<leader>lw` for a float
@@ -261,5 +262,9 @@ replays the last macro — use `@@`).
 - Part of a larger dotfiles repository managed with GNU Stow
 - Runs on macOS (Neovim installed with Homebrew)
 - Uses the system clipboard (`clipboard=unnamedplus`)
-- Treesitter folding (`foldexpr`), all folds open by default (`foldlevel=99`)
+- Treesitter folding (`foldexpr`), switched to LSP folding (`vim.lsp.foldexpr`
+  + `foldtext`) on `LspAttach` when the server supports `foldingRange`
+  (lua_ls yes, phpactor no); all folds open by default (`foldlevel=99`)
+- `switchbuf=useopen,uselast`: LSP definition/implementation reuse a window
+  already showing the target file
 - Color column at 80 characters

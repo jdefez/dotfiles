@@ -27,7 +27,9 @@ option.scrolloffpad = 1 -- keep scrolloff honoured at end of file
 -- option.inccommand = "nosplit" -- default
 option.splitbelow = true
 option.splitright = true
-option.completeopt = { "menu", "menuone", "noselect" }
+option.switchbuf = { "useopen", "uselast" } -- 0.13: LSP definition & co too
+-- preselect (0.13): honour LSP `CompletionItem.preselect` (wins over noselect)
+option.completeopt = { "menu", "menuone", "noselect", "preselect" }
 option.complete = { ".", "w", "b", "u" }
 -- ui2 (enabled in plugins/ui.lua): hidden cmdline, it overlays windows when
 -- used; <CR> after a ':' command opens the pager for collapsed messages
@@ -38,6 +40,7 @@ option.shortmess:append("u") -- no undo/redo messages
 
 window.foldmethod = 'expr'
 window.foldexpr = vim.treesitter.foldexpr -- 0.13: Lua function accepted
+                                          -- (LSP folding on LspAttach, configs/lsp.lua)
 vim.o.foldlevel = 99      -- start with all folds open
 vim.o.foldlevelstart = 99 -- same, for new buffers
 -- vim.o.foldenable = true -- default
