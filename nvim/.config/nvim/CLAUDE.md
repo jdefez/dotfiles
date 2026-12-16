@@ -267,4 +267,8 @@ replays the last macro — use `@@`).
   (lua_ls yes, phpactor no); all folds open by default (`foldlevel=99`)
 - `switchbuf=useopen,uselast`: LSP definition/implementation reuse a window
   already showing the target file
+- fyler (tracks `main`) is the directory explorer: the 0.13 built-in one
+  (`:h dir`) is disabled with `vim.g.loaded_nvim_dir_plugin` in
+  `lua/plugins/move.lua`; a custom `on_rename` hook keeps renamed open
+  buffers writable
 - Color column at 80 characters
