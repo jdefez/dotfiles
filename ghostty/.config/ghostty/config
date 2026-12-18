@@ -1,9 +1,8 @@
 command = /opt/homebrew/bin/fish
 
-theme = "Rose Pine Dawn"
-# theme = "Adventure Time"
-# theme = "Catppuccin Frappe"
-# theme = "Kanagawa wave"
+# theme = "Rose Pine Dawn"
+# theme = "Cold Storage"
+theme = blade-runner
 
 font-size = 11
 adjust-underline-position = 3
@@ -16,3 +15,13 @@ font-feature = "ss09"
 adjust-cell-height = 30%
 bold-is-bright = true
 # keybind = shift+enter=text:\x1b\r
+
+# Optional: enable neon syntax bloom (macOS & Linux)
+# Remove or comment out these lines to return to the crisp palette
+custom-shader = shaders/blade-runner-bloom-h.glsl
+custom-shader = shaders/blade-runner-bloom-v.glsl
+custom-shader-animation = false
+
+# macOS only (window-colorspace = display-p3 is required for bloom activation):
+font-thicken = true
+window-colorspace = display-p3
