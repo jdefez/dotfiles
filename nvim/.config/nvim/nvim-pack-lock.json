@@ -4,6 +4,10 @@
       "rev": "141e5b4cb5df51e659fc039e25d227360f4dffcd",
       "src": "https://github.com/okuuva/auto-save.nvim"
     },
+    "blade-runner.nvim": {
+      "rev": "e323222b4e0e36a8bd9f3db466b4c6d49ef54b64",
+      "src": "https://github.com/alibi85/blade-runner.nvim"
+    },
     "diffview.nvim": {
       "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
       "src": "https://github.com/sindrets/diffview.nvim"
@@ -36,6 +40,10 @@
     "kanagawa.nvim": {
       "rev": "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3",
       "src": "https://github.com/rebelot/kanagawa.nvim"
+    },
+    "kissaten.nvim": {
+      "rev": "109c0f26c7770aa49dbbee16470c4b39a300b40d",
+      "src": "https://github.com/bytebeast/kissaten.nvim"
     },
     "lsp-document-highlight.nvim": {
       "rev": "09ee8762e5296307f7f6664159fd79f0258c8c20",
@@ -106,7 +114,7 @@
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "nvim-lspconfig": {
-      "rev": "f196f193519c804a86a0bf84d31663c3e80f6625",
+      "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-surround": {
